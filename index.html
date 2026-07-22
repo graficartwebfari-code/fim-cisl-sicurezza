@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="theme-color" content="#0F2439">
+    <title>FIM CISL - Portale Sicurezza Lavoratori</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { DEFAULT:'#C41E3A', dark:'#9B1830', light:'#E8455E', 50:'#FEF2F4', 100:'#FDE6E9' },
+                        navy: { DEFAULT:'#0F2439', light:'#1B3A5C', lighter:'#2A5580' },
+                        warm: { 50:'#FDFCFA', 100:'#F8F7F4', 200:'#F0EDE8' }
+                    },
+                    fontFamily: { display:['Outfit','sans-serif'], body:['DM Sans','sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --primary:#C41E3A; --primary-dark:#9B1830; --navy:#0F2439;
+            --tr:0.3s cubic-bezier(0.4,0,0.2,1);
+            --sab:env(safe-area-inset-bottom, 0px);
+            --sat:env(safe-area-inset-top, 0px);
+            --sal:env(safe-area-inset-left, 0px);
+            --sar:env(safe-area-inset-right, 0px);
+        }
+        *, *::before, *::after { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+        html { -webkit-text-size-adjust:100%; height:100%; }
+        body {
+            font-family:'DM Sans',sans-serif;
+            overflow-x:hidden;
+            -webkit-font-smoothing:antialiased;
+            -moz-osx-font-smoothing:grayscale;
+            min-height:100%;
+            min-height:100dvh;
+            padding-top:var(--sat);
+            padding-bottom:var(--sab);
+            padding-left:var(--sal);
+            padding-right:var(--sar);
+        }
+        ::-webkit-scrollbar { width:5px; }
+        ::-webkit-scrollbar-track { background:transparent; }
+        ::-webkit-scrollbar-thumb { background:#CBD5E1; border-radius:3px; }
+
+        /* Fix viewport height per iOS */
+        .auth-bg {
+            background:linear-gradient(135deg,#0F2439 0%,#1B3A5C 50%,#9B1830 100%);
+            min-height:100vh;
+            min-height:100dvh;
+            position:relative;
+            overflow:hidden;
+        }
+        .auth-bg::before { content:''; position:absolute; width:500px; height:500px; background:radial-gradient(circle,rgba(196,30,58,0.15) 0%,transparent 70%); top:-150px; right:-150px; border-radius:50%; pointer-events:none; }
+        .auth-bg::after { content:''; position:absolute; width:350px; height:350px; background:radial-gradient(circle,rgba(196,30,58,0.1) 0%,transparent 70%); bottom:-80px; left:-80px; border-radius:50%; pointer-events:none; }
+
+        /* Sidebar */
+        #sidebar {
+            width:280px;
+            min-height:100vh; min-height:100dvh;
+            background:linear-gradient(180deg,#0F2439 0%,#162D47 100%);
+            transition:transform var(--tr);
+            z-index:40;
+            -webkit-overflow-scrolling:touch;
+            overscroll-behavior:contain;
+            padding-top:var(--sat);
+        }
+        .nav-item {
+            display:flex; align-items:center; gap:12px;
+            padding:12px 20px; border-radius:10px;
+            color:#94A3B8; transition:all var(--tr);
+            cursor:pointer; font-size:14px; font-weight:500;
+            -webkit-user-select:none; user-select:none;
+            touch-action:manipulation;
+        }
+        .nav-item:hover { background:rgba(255,255,255,0.06); color:#E2E8F0; }
+        .nav-item.active { background:rgba(196,30,58,0.2); color:#E8455E; }
+        .nav-item.active i { color:#E8455E; }
+
+        /* Badge */
+        .badge { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-size:10px; font-weight:600; letter-spacing:0.02em; white-space:nowrap; }
+        .badge-inviata { background:#F1F5F9; color:#64748B; }
+        .badge-in-analisi { background:#EFF6FF; color:#2563EB; }
+        .badge-in-lavorazione { background:#FFFBEB; color:#D97706; }
+        .badge-risolta { background:#ECFDF5; color:#059669; }
+        .badge-chiusa { background:#F0FDF4; color:#15803D; }
+        .badge-bassa { background:#ECFDF5; color:#059669; }
+        .badge-media { background:#FFFBEB; color:#D97706; }
+        .badge-alta { background:#FFF7ED; color:#EA580C; }
+        .badge-critica { background:#FEF2F2; color:#DC2626; animation:pulseBadge 2s infinite; }
+        @keyframes pulseBadge { 0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,0.3)} 50%{box-shadow:0 0 0 6px rgba(220,38,38,0)} }
+
+        /* Form */
+        .form-input {
+            width:100%; padding:14px 16px;
+            border:2px solid #E8E8E0; border-radius:12px;
+            font-family:'DM Sans',sans-serif; font-size:16px;
+            transition:all var(--tr); background:white; outline:none;
+            -webkit-appearance:none; appearance:none;
+        }
+        .form-input:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(196,30,58,0.1); }
+        .form-input::placeholder { color:#A1A1AA; }
+        select.form-input {
+            background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236B7280' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat:no-repeat; background-position:right 16px center; padding-right:40px;
+        }
+        textarea.form-input { resize:vertical; min-height:100px; }
+
+        /* Bottoni */
+        .btn-primary {
+            background:var(--primary); color:white;
+            padding:14px 24px; border-radius:12px;
+            font-weight:600; font-size:15px; border:none;
+            cursor:pointer; transition:all var(--tr);
+            display:inline-flex; align-items:center; justify-content:center; gap:8px;
+            font-family:'DM Sans',sans-serif;
+            -webkit-user-select:none; user-select:none;
+            touch-action:manipulation;
+        }
+        .btn-primary:hover { background:var(--primary-dark); transform:translateY(-1px); box-shadow:0 4px 15px rgba(196,30,58,0.3); }
+        .btn-primary:active { transform:translateY(0); box-shadow:none; }
+        .btn-primary:disabled { opacity:0.5; cursor:not-allowed; transform:none; box-shadow:none; }
+        .btn-secondary {
+            background:white; color:#374151;
+            padding:14px 24px; border-radius:12px;
+            font-weight:600; font-size:15px;
+            border:2px solid #E8E8E0; cursor:pointer;
+            transition:all var(--tr);
+            display:inline-flex; align-items:center; justify-content:center; gap:8px;
+            font-family:'DM Sans',sans-serif;
+            -webkit-user-select:none; user-select:none;
+            touch-action:manipulation;
+        }
+        .btn-secondary:hover { border-color:#CBD5E1; background:#F8F7F4; }
+        .btn-secondary:active { background:#F0EDE8; }
+        .btn-danger {
+            background:#FEF2F2; color:#DC2626;
+            padding:10px 20px; border-radius:12px;
+            font-weight:600; font-size:13px;
+            border:2px solid #FECACA; cursor:pointer;
+            transition:all var(--tr);
+            display:inline-flex; align-items:center; gap:8px;
+            font-family:'DM Sans',sans-serif;
+            -webkit-user-select:none; user-select:none;
+            touch-action:manipulation;
+        }
+        .btn-danger:hover { background:#FEE2E2; }
+        .btn-danger:active { background:#FECACA; }
+
+        /* Toast */
+        #toasts { pointer-events:none; }
+        .toast {
+            pointer-events:auto;
+            padding:14px 18px; border-radius:14px;
+            font-size:14px; font-weight:500;
+            display:flex; align-items:center; gap:10px;
+            box-shadow:0 10px 40px rgba(0,0,0,0.18);
+            animation:slideIn 0.4s ease-out;
+            max-width:calc(100vw - 32px);
+            max-width:calc(100dvw - 32px);
+        }
+        .toast-success { background:#059669; color:white; }
+        .toast-error { background:#DC2626; color:white; }
+        .toast-info { background:#0F2439; color:white; }
+        .toast-warning { background:#D97706; color:white; }
+        @keyframes slideIn { from{transform:translateX(110%);opacity:0} to{transform:translateX(0);opacity:1} }
+
+        /* Animazioni */
+        .view-enter { animation:viewEnter 0.3s ease-out; }
+        @keyframes viewEnter { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+        /* Timeline */
+        .timeline-dot {
+            width:28px; height:28px; border-radius:50%;
+            display:flex; align-items:center; justify-content:center;
+            font-size:10px; font-weight:700; flex-shrink:0;
+            transition:all var(--tr);
+        }
+        .timeline-dot.completed { background:#059669; color:white; }
+        .timeline-dot.current { background:var(--primary); color:white; box-shadow:0 0 0 4px rgba(196,30,58,0.2); }
+        .timeline-dot.pending { background:#E8E8E0; color:#A1A1AA; }
+        .timeline-line { flex:1; height:3px; min-width:12px; border-radius:2px; transition:background var(--tr); }
+        .timeline-line.completed { background:#059669; }
+        .timeline-line.pending { background:#E8E8E0; }
+
+        /* Immagini */
+        .img-preview { position:relative; border-radius:12px; overflow:hidden; aspect-ratio:4/3; background:#F0EDE8; }
+        .img-preview img { width:100%; height:100%; object-fit:cover; cursor:pointer; -webkit-user-drag:none; }
+        .img-remove {
+            position:absolute; top:6px; right:6px;
+            width:30px; height:30px; border-radius:50%;
+            background:rgba(0,0,0,0.6); color:white;
+            border:none; cursor:pointer;
+            display:flex; align-items:center; justify-content:center;
+            font-size:12px; transition:background 0.2s;
+            -webkit-user-select:none; user-select:none;
+            touch-action:manipulation;
+        }
+        .img-remove:hover { background:rgba(220,38,38,0.8); }
+
+        /* Modale */
+        .modal-overlay {
+            position:fixed; inset:0;
+            background:rgba(0,0,0,0.5);
+            -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+            display:flex; align-items:center; justify-content:center;
+            z-index:50; animation:fadeIn 0.2s ease;
+            padding:16px; padding-top:calc(16px + var(--sat));
+            padding-bottom:calc(16px + var(--sab));
+        }
+        .modal-content {
+            background:white; border-radius:20px;
+            max-width:560px; width:100%;
+            max-height:85vh; max-height:85dvh;
+            overflow-y:auto; -webkit-overflow-scrolling:touch;
+            overscroll-behavior:contain;
+            animation:scaleIn 0.3s ease;
+        }
+        @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+        @keyframes scaleIn { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
+
+        /* Comunicazioni */
+        .comm-card { border-left:4px solid transparent; transition:all var(--tr); }
+        .comm-card.prioritario { border-left-color:var(--primary); }
+        .comm-card:active { transform:scale(0.98); }
+
+        /* Sidebar overlay */
+        .sidebar-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.4); z-index:35; display:none; }
+        .sidebar-overlay.active { display:block; }
+
+        /* Lightbox */
+        .lightbox {
+            position:fixed; inset:0;
+            background:rgba(0,0,0,0.92);
+            z-index:60; display:flex;
+            align-items:center; justify-content:center;
+            cursor:zoom-out; animation:fadeIn 0.2s ease;
+            padding:16px;
+            padding-top:calc(16px + var(--sat));
+            padding-bottom:calc(16px + var(--sab));
+        }
+        .lightbox img { max-width:100%; max-height:100%; object-fit:contain; border-radius:8px; }
+
+        .stat-icon { width:46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:18px; }
+
+        /* Line clamp fallback */
+        .line-clamp-2 {
+            display:-webkit-box;
+            -webkit-line-clamp:2;
+            -webkit-box-orient:vertical;
+            overflow:hidden;
+        }
+
+        /* Scroll principale */
+        #main-content {
+            -webkit-overflow-scrolling:touch;
+            overscroll-behavior-y:contain;
+        }
+
+        /* Mobile sidebar */
+        @media (max-width:768px) {
+            #sidebar {
+                position:fixed; left:0; top:0;
+                transform:translateX(-100%);
+                padding-top:var(--sat);
+                padding-bottom:var(--sab);
+            }
+            #sidebar.open { transform:translateX(0); }
+            .modal-content { max-height:90vh; max-height:90dvh; border-radius:16px; }
+        }
+
+        /* Safe area per header mobile */
+        .mobile-header {
+            padding-top:calc(8px + var(--sat));
+            padding-bottom:8px;
+            padding-left:var(--sal);
+            padding-right:var(--sar);
+        }
+
+        /* Fix zoom su input focus iOS */
+        @media screen and (max-width:768px) {
+            .form-input { font-size:16px !important; }
+        }
+
+        /* Rispetta reduced motion */
+        @media (prefers-reduced-motion:reduce) {
+            *, *::before, *::after {
+                animation-duration:0.01ms !important;
+                transition-duration:0.01ms !important;
+            }
+        }
+
+        /* Fix per tastiera virtuale Android */
+        @supports (height:100dvh) {
+            .auth-bg { min-height:100dvh; height:100dvh; }
+        }
+    </style>
+</head>
+<body class="font-body bg-warm-100 text-gray-900">
+
+    <!-- Toast -->
+    <div id="toasts" class="fixed top-4 right-4 z-[100] flex flex-col gap-2" style="top:calc(16px + var(--sat)); right:calc(16px + var(--sar));"></div>
+
+    <!-- Modale -->
+    <div id="modal-container"></div>
+
+    <!-- Lightbox -->
+    <div id="lightbox" class="lightbox hidden" onclick="closeLightbox()"></div>
+
+    <!-- Overlay sidebar mobile -->
+    <div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <!-- Schermata Auth -->
+    <div id="auth-screen"></div>
+
+    <!-- App -->
+    <div id="app-screen" class="hidden" style="min-height:100vh;min-height:100dvh;">
+        <!-- Header mobile -->
+        <header id="mobile-header" class="mobile-header hidden md:hidden bg-white border-b border-warm-200 sticky top-0 z-30">
+            <div class="flex items-center justify-between px-4">
+                <button onclick="toggleSidebar()" class="w-10 h-10 flex items-center justify-center rounded-xl text-gray-600 active:bg-warm-100" aria-label="Menu">
+                    <i class="fas fa-bars text-lg"></i>
+                </button>
+                <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 bg-primary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-shield-halved text-white text-xs"></i>
+                    </div>
+                    <span class="font-display font-700 text-sm text-navy">FIM CISL</span>
+                </div>
+                <div class="w-10"></div>
+            </div>
+        </header>
+        <div class="flex" style="min-height:calc(100vh - 57px);min-height:calc(100dvh - 57px);">
+            <aside id="sidebar" class="flex-shrink-0"></aside>
+            <main id="main-content" class="flex-1 overflow-y-auto"></main>
+        </div>
+    </div>
+
+    <!-- Input nascosti per fotocamera e galleria -->
+    <input type="file" id="camera-input" accept="image/*" class="hidden">
+    <input type="file" id="gallery-input" accept="image/*" class="hidden" multiple>
+
+<script>
+/* ====== STATO APPLICAZIONE ====== */
+var currentUser = null;
+var currentView = 'login';
+var viewParams = {};
+var tempImages = [];
+
+var STATI = ['inviata','in-analisi','in-lavorazione','risolta','chiusa'];
+var STATI_LABEL = {'inviata':'Inviata','in-analisi':'In analisi','in-lavorazione':'In lavorazione','risolta':'Risolta','chiusa':'Chiusa'};
+var GRAVITA = ['bassa','media','alta','critica'];
+var CATEGORIE = ['Pericolo elettrico','Caduta dall\'alto','Rischio chimico','Macchinario non sicuro','Mancanza DPI','Vie di fuga/emergenza','Ergonomia/postura','Rumore/vibrazioni','Altro'];
+
+/* ====== PERSISTENZA ====== */
+function getUsers(){ return JSON.parse(localStorage.getItem('fim_users')||'[]'); }
+function setUsers(u){ localStorage.setItem('fim_users',JSON.stringify(u)); }
+function getReports(){ return JSON.parse(localStorage.getItem('fim_reports')||'[]'); }
+function setReports(r){ localStorage.setItem('fim_reports',JSON.stringify(r)); }
+function getComms(){ return JSON.parse(localStorage.getItem('fim_comms')||'[]'); }
+function setComms(c){ localStorage.setItem('fim_comms',JSON.stringify(c)); }
+function genId(){ return 'id_'+Date.now()+'_'+Math.random().toString(36).substr(2,6); }
+
+/* ====== DATI INIZIALI ====== */
+function initData(){
+    if(localStorage.getItem('fim_init')) return;
+    var users = [
+        { id:'u1', nome:'Admin', cognome:'FIM CISL', email:'admin@fimcisl.it', password:'admin123', ruolo:'admin', dataReg:'2024-01-01T10:00:00' }
+    ];
+    setUsers(users);
+    setReports([]);
+    setComms([]);
+    localStorage.setItem('fim_init','1');
+}
+
+/* ====== UTILITA ====== */
+function fmtDate(d){
+    if(!d) return '-';
+    var dt=new Date(d);
+    return dt.toLocaleDateString('it-IT',{day:'2-digit',month:'short',year:'numeric'});
+}
+function fmtDateTime(d){
+    if(!d) return '-';
+    var dt=new Date(d);
+    return dt.toLocaleDateString('it-IT',{day:'2-digit',month:'short',year:'numeric'})+' '+dt.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+}
+function statoBadge(s){ return '<span class="badge badge-'+s+'"><i class="fas fa-circle" style="font-size:5px"></i>'+STATI_LABEL[s]+'</span>'; }
+function gravitaBadge(g){ return '<span class="badge badge-'+g+'"><i class="fas fa-exclamation-triangle" style="font-size:8px"></i>'+g.charAt(0).toUpperCase()+g.slice(1)+'</span>'; }
+
+function toast(msg,type){
+    type=type||'info';
+    var c=document.getElementById('toasts');
+    var icons={success:'fa-check-circle',error:'fa-times-circle',info:'fa-info-circle',warning:'fa-exclamation-triangle'};
+    var t=document.createElement('div');
+    t.className='toast toast-'+type;
+    t.innerHTML='<i class="fas '+icons[type]+'"></i><span>'+msg+'</span>';
+    c.appendChild(t);
+    setTimeout(function(){
+        t.style.animation='slideIn 0.3s ease reverse forwards';
+        setTimeout(function(){ if(t.parentNode) t.remove(); },300);
+    },3500);
+}
+
+function compressImage(file,maxW,q){
+    maxW=maxW||800; q=q||0.6;
+    return new Promise(function(resolve){
+        var reader=new FileReader();
+        reader.onload=function(e){
+            var img=new Image();
+            img.onload=function(){
+                var canvas=document.createElement('canvas');
+                var w=img.width, h=img.height;
+                if(w>maxW){ h=(maxW/w)*h; w=maxW; }
+                canvas.width=w; canvas.height=h;
+                canvas.getContext('2d').drawImage(img,0,0,w,h);
+                resolve(canvas.toDataURL('image/jpeg',q));
+            };
+            img.onerror=function(){ resolve(null); };
+            img.src=e.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+function openLightbox(src){
+    var lb=document.getElementById('lightbox');
+    lb.innerHTML='<img src="'+src+'" alt="Immagine ingrandita">';
+    lb.classList.remove('hidden');
+    document.body.style.overflow='hidden';
+}
+function closeLightbox(){
+    document.getElementById('lightbox').classList.add('hidden');
+    document.body.style.overflow='';
+}
+
+function showModal(html){
+    document.getElementById('modal-container').innerHTML=
+        '<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal-content p-6">'+html+'</div></div>';
+    document.body.style.overflow='hidden';
+}
+function closeModal(){
+    document.getElementById('modal-container').innerHTML='';
+    document.body.style.overflow='';
+}
+
+function navigate(view,params){
+    params=params||{};
+    currentView=view;
+    viewParams=params;
+    tempImages=[]; // resetta immagini temporanee al cambio vista
+    render();
+    closeSidebar();
+    window.scrollTo(0,0);
+    if(document.getElementById('main-content')){
+        document.getElementById('main-content').scrollTop=0;
+    }
+}
+
+function toggleSidebar(){
+    var sb=document.getElementById('sidebar');
+    var ov=document.getElementById('sidebar-overlay');
+    var isOpen=sb.classList.contains('open');
+    if(isOpen){ closeSidebar(); }
+    else { sb.classList.add('open'); ov.classList.add('active'); document.body.style.overflow='hidden'; }
+}
+function closeSidebar(){
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebar-overlay').classList.remove('active');
+    document.body.style.overflow='';
+}
+
+/* ====== AUTENTICAZIONE ====== */
+function login(email,pwd){
+    var users=getUsers();
+    var u=null;
+    for(var i=0;i<users.length;i++){
+        if(users[i].email.toLowerCase()===email.toLowerCase() && users[i].password===pwd){ u=users[i]; break; }
+    }
+    if(!u){ toast('Credenziali non valide','error'); return false; }
+    currentUser=u;
+    localStorage.setItem('fim_session',u.id);
+    return true;
+}
+
+function register(nome,cognome,email,pwd){
+    var users=getUsers();
+    for(var i=0;i<users.length;i++){
+        if(users[i].email.toLowerCase()===email.toLowerCase()){ toast('Email gia registrata','error'); return false; }
+    }
+    var u={id:genId(),nome:nome,cognome:cognome,email:email,password:pwd,ruolo:'maestranza',dataReg:new Date().toISOString()};
+    users.push(u);
+    setUsers(users);
+    currentUser=u;
+    localStorage.setItem('fim_session',u.id);
+    return true;
+}
+
+function logout(){
+    currentUser=null;
+    localStorage.removeItem('fim_session');
+    currentView='login';
+    tempImages=[];
+    document.body.style.overflow='';
+    render();
+}
+
+function checkSession(){
+    var sid=localStorage.getItem('fim_session');
+    if(!sid) return false;
+    var users=getUsers();
+    for(var i=0;i<users.length;i++){
+        if(users[i].id===sid){ currentUser=users[i]; return true; }
+    }
+    localStorage.removeItem('fim_session');
+    return false;
+}
+
+/* ====== RENDER PRINCIPALE ====== */
+function render(){
+    var auth=document.getElementById('auth-screen');
+    var app=document.getElementById('app-screen');
+    var mhdr=document.getElementById('mobile-header');
+    if(!currentUser){
+        auth.classList.remove('hidden');
+        app.classList.add('hidden');
+        mhdr.classList.add('hidden');
+        document.body.style.overflow='';
+        renderAuth();
+    } else {
+        auth.classList.add('hidden');
+        app.classList.remove('hidden');
+        mhdr.classList.remove('hidden');
+        document.body.style.overflow='';
+        renderSidebar();
+        renderContent();
+    }
+}
+
+/* ====== SCHERMATA AUTH ====== */
+function renderAuth(){
+    var el=document.getElementById('auth-screen');
+    if(currentView==='register'){
+        el.innerHTML=
+        '<div class="auth-bg flex items-center justify-center p-5" style="padding-top:calc(20px + var(--sat));padding-bottom:calc(20px + var(--sab));">'+
+            '<div class="w-full max-w-md relative z-10">'+
+                '<div class="text-center mb-8">'+
+                    '<div class="inline-flex items-center justify-center w-16 h-16 bg-primary/20 rounded-2xl mb-4"><i class="fas fa-shield-halved text-primary text-2xl"></i></div>'+
+                    '<h1 class="font-display font-800 text-3xl text-white">FIM CISL</h1>'+
+                    '<p class="text-slate-400 mt-1 text-sm">Portale Sicurezza Lavoratori</p>'+
+                '</div>'+
+                '<div class="bg-white rounded-2xl p-7 shadow-2xl">'+
+                    '<h2 class="font-display font-700 text-xl mb-1">Registrazione</h2>'+
+                    '<p class="text-gray-500 text-sm mb-6">Crea il tuo account per accedere</p>'+
+                    '<form onsubmit="handleRegister(event)" class="space-y-4">'+
+                        '<div class="grid grid-cols-2 gap-3">'+
+                            '<div><label class="block text-xs font-600 text-gray-600 mb-1.5">Nome</label><input type="text" id="reg-nome" class="form-input" placeholder="Mario" required autocomplete="given-name"></div>'+
+                            '<div><label class="block text-xs font-600 text-gray-600 mb-1.5">Cognome</label><input type="text" id="reg-cognome" class="form-input" placeholder="Rossi" required autocomplete="family-name"></div>'+
+                        '</div>'+
+                        '<div><label class="block text-xs font-600 text-gray-600 mb-1.5">Email</label><input type="email" id="reg-email" class="form-input" placeholder="mario.rossi@email.it" required autocomplete="email" inputmode="email"></div>'+
+                        '<div><label class="block text-xs font-600 text-gray-600 mb-1.5">Password</label><input type="password" id="reg-pwd" class="form-input" placeholder="Minimo 6 caratteri" required minlength="6" autocomplete="new-password"></div>'+
+                        '<div><label class="block text-xs font-600 text-gray-600 mb-1.5">Conferma password</label><input type="password" id="reg-pwd2" class="form-input" placeholder="Ripeti la password" required autocomplete="new-password"></div>'+
+                        '<button type="submit" class="btn-primary w-full mt-2"><i class="fas fa-user-plus"></i> Registrati</button>'+
+                    '</form>'+
+                    '<p class="text-center text-sm text-gray-500 mt-5">Hai gia un account? <a onclick="navigate(\'login\')" class="text-primary font-600 cursor-pointer">Accedi</a></p>'+
+                '</div>'+
+            '</div>'+
+        '</div>';
+    } else {
+        el.innerHTML=
+        '<div class="auth-bg flex items-center justify-center p-5" style="padding-top:calc(20px + var(--sat));padding-bottom:calc(20px + var(--sab));">'+
+            '<div class="w-full max-w-md relative z-10">'+
+                '<div class="text-center mb-8">'+
+                    '<div class="inline-flex items-center justify-center w-16 h-16 bg-primary/20 rounded-2xl mb-4"><i class="fas fa-shield-halved text-primary text-2xl"></i></div>'+
+                    '<h1 class="font-display font-800 text-3xl text-white">FIM CISL</h1>'+
+                    '<p class="text-slate-400 mt-1 text-sm">Portale Sicurezza Lavoratori</p>'+
+                '</div>'+
+                '<div class="bg-white rounded-2xl p-7 shadow-2xl">'+
+                    '<h2 class="font-display font-700 text-xl mb-1">Accedi</h2>'+
+                    '<p class="text-gray-500 text-sm mb-6">Inserisci le tue credenziali</p>'+
+                    '<form onsubmit="handleLogin(event)" class="space-y-4">'+
+                        '<div><label class="block text-xs font-600 text-gray-600 mb-1.5">Email</label><input type="email" id="login-email" class="form-input" placeholder="email@esempio.it" required autocomplete="email" inputmode="email"></div>'+
+                        '<div><label class="block text-xs font-600 text-gray-600 mb-1.5">Password</label><input type="password" id="login-pwd" class="form-input" placeholder="Inserisci la password" required autocomplete="current-password"></div>'+
+                        '<button type="submit" class="btn-primary w-full mt-2"><i class="fas fa-arrow-right-to-bracket"></i> Accedi</button>'+
+                    '</form>'+
+                    '<p class="text-center text-sm text-gray-500 mt-5">Non hai un account? <a onclick="navigate(\'register\')" class="text-primary font-600 cursor-pointer">Registrati</a></p>'+
+                '</div>'+
+            '</div>'+
+        '</div>';
+    }
+}
+
+function handleLogin(e){
+    e.preventDefault();
+    var email=document.getElementById('login-email').value.trim();
+    var pwd=document.getElementById('login-pwd').value;
+    if(login(email,pwd)){
+        var rl={admin:'Amministratore',rls:'R.L.S.',maestranza:'Operaio'};
+        toast('Benvenuto, '+currentUser.nome+'!','success');
+        navigate('dashboard');
+    }
+}
+
+function handleRegister(e){
+    e.preventDefault();
+    var nome=document.getElementById('reg-nome').value.trim();
+    var cognome=document.getElementById('reg-cognome').value.trim();
+    var email=document.getElementById('reg-email').value.trim();
+    var pwd=document.getElementById('reg-pwd').value;
+    var pwd2=document.getElementById('reg-pwd2').value;
+    if(pwd!==pwd2){ toast('Le password non coincidono','error'); return; }
+    if(register(nome,cognome,email,pwd)){
+        toast('Registrazione completata!','success');
+        navigate('dashboard');
+    }
+}
+
+/* ====== SIDEBAR ====== */
+function renderSidebar(){
+    var sb=document.getElementById('sidebar');
+    var r=currentUser.ruolo;
+    var nav='';
+    function it(icon,label,view){
+        return '<div class="nav-item '+(currentView===view?'active':'')+'" onclick="navigate(\''+view+'\')">'+
+            '<i class="fas '+icon+' w-5 text-center"></i><span>'+label+'</span></div>';
+    }
+    nav+=it('fa-chart-pie','Dashboard','dashboard');
+    if(r!=='admin') nav+=it('fa-plus-circle','Nuova Segnalazione','new-report');
+    if(r==='maestranza') nav+=it('fa-clipboard-list','Le Mie Segnalazioni','my-reports');
+    if(r==='rls'||r==='admin') nav+=it('fa-clipboard-list','Segnalazioni','all-reports');
+    nav+=it('fa-bullhorn','Comunicazioni','communications');
+    if(r==='admin'){
+        nav+=it('fa-pen-to-square','Nuova Comunicazione','new-comm');
+        nav+=it('fa-users-gear','Gestione Utenti','users');
+    }
+    nav+=it('fa-key','Cambia Password','change-password');
+
+    var rl={admin:'Amministratore',rls:'R.L.S.',maestranza:'Maestranza'};
+    sb.innerHTML=
+    '<div class="p-5 flex flex-col" style="min-height:100vh;min-height:100dvh;padding-top:calc(20px + var(--sat));padding-bottom:calc(20px + var(--sab));">'+
+        '<div class="flex items-center gap-3 mb-8">'+
+            '<div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center flex-shrink-0"><i class="fas fa-shield-halved text-white text-lg"></i></div>'+
+            '<div class="min-w-0"><div class="text-white font-display font-700 text-sm leading-tight">FIM CISL</div><div class="text-slate-500 text-[11px]">Sicurezza Lavoratori</div></div>'+
+        '</div>'+
+        '<nav class="flex-1 space-y-1 overflow-y-auto" style="-webkit-overflow-scrolling:touch;overscroll-behavior:contain;">'+nav+'</nav>'+
+        '<div class="border-t border-white/10 pt-4 mt-4">'+
+            '<div class="flex items-center gap-3 mb-3">'+
+                '<div class="w-9 h-9 rounded-full bg-navy-lighter flex items-center justify-center text-white text-sm font-600 flex-shrink-0">'+currentUser.nome.charAt(0)+currentUser.cognome.charAt(0)+'</div>'+
+                '<div class="min-w-0"><div class="text-white text-sm font-600 truncate">'+currentUser.nome+' '+currentUser.cognome+'</div><div class="text-slate-500 text-[11px]">'+rl[currentUser.ruolo]+'</div></div>'+
+            '</div>'+
+            '<button onclick="logout()" class="nav-item w-full text-red-400" style="-webkit-user-select:none;user-select:none;"><i class="fas fa-right-from-bracket w-5 text-center"></i><span>Esci</span></button>'+
+        '</div>'+
+    '</div>';
+}
+
+/* ====== CONTENUTO PRINCIPALE ====== */
+function renderContent(){
+    var mc=document.getElementById('main-content');
+    var html='';
+    switch(currentView){
+        case 'dashboard': html=renderDashboard(); break;
+        case 'new-report': html=renderNewReport(); break;
+        case 'my-reports': html=renderMyReports(); break;
+        case 'all-reports': html=renderAllReports(); break;
+        case 'report-detail': html=renderReportDetail(); break;
+        case 'communications': html=renderCommunications(); break;
+        case 'comm-detail': html=renderCommDetail(); break;
+        case 'new-comm': html=renderNewComm(); break;
+        case 'users': html=renderUsers(); break;
+        case 'change-password': html=renderChangePassword(); break;
+        default: html=renderDashboard();
+    }
+    mc.innerHTML='<div class="p-4 md:p-8 max-w-6xl mx-auto view-enter">'+html+'</div>';
+}
+
+/* ====== DASHBOARD ====== */
+function renderDashboard(){
+    var r=currentUser.ruolo, reports=getReports(), comms=getComms();
+    var statColors=['bg-slate-100 text-slate-600','bg-blue-100 text-blue-600','bg-amber-100 text-amber-600','bg-emerald-100 text-emerald-600','bg-green-100 text-green-700'];
+    var statIcons=['fa-paper-plane','fa-magnifying-glass','fa-wrench','fa-circle-check','fa-lock'];
+
+    if(r==='maestranza'){
+        var mine=reports.filter(function(x){return x.utenteId===currentUser.id;});
+        var cn={}; STATI.forEach(function(s){cn[s]=mine.filter(function(x){return x.stato===s;}).length;});
+        var lat=comms.slice(0,2);
+        return '<div class="flex items-center justify-between mb-6 flex-wrap gap-3"><div><h1 class="font-display font-800 text-2xl md:text-3xl">Ciao, '+currentUser.nome+'</h1><p class="text-gray-500 mt-1 text-sm">Le tue segnalazioni</p></div><button onclick="navigate(\'new-report\')" class="btn-primary text-sm"><i class="fas fa-plus"></i> Nuova</button></div>'+
+        '<div class="grid grid-cols-3 md:grid-cols-5 gap-2 md:gap-3 mb-6">'+STATI.map(function(s,i){return '<div class="bg-white rounded-xl p-3 md:p-4 border border-warm-200"><div class="stat-icon '+statColors[i]+' mb-2 text-sm"><i class="fas '+statIcons[i]+'"></i></div><div class="font-display font-800 text-xl md:text-2xl">'+cn[s]+'</div><div class="text-[10px] md:text-xs text-gray-500 mt-0.5">'+STATI_LABEL[s]+'</div></div>';}).join('')+'</div>'+
+        '<div class="grid md:grid-cols-2 gap-5"><div><h2 class="font-display font-700 text-base mb-3">Ultime segnalazioni</h2><div class="space-y-2">'+
+        (mine.length===0?'<div class="bg-white rounded-xl p-8 text-center border border-warm-200"><div class="w-12 h-12 bg-warm-200 rounded-xl flex items-center justify-center mx-auto mb-3 text-gray-400"><i class="fas fa-clipboard-list"></i></div><p class="text-gray-500 text-sm">Nessuna segnalazione</p><button onclick="navigate(\'new-report\')" class="btn-primary mt-3 text-sm"><i class="fas fa-plus"></i> Creane una</button></div>':
+        mine.slice(0,4).map(function(rp){return '<div class="bg-white rounded-xl p-4 border border-warm-200 active:bg-warm-100" onclick="navigate(\'report-detail\',{id:\''+rp.id+'\'})" style="cursor:pointer;touch-action:manipulation;"><div class="flex items-start justify-between gap-2"><div class="min-w-0 flex-1"><div class="font-600 text-sm truncate">'+rp.categoria+'</div><div class="text-xs text-gray-500 mt-1 line-clamp-2">'+rp.descrizione+'</div></div>'+statoBadge(rp.stato)+'</div><div class="text-[11px] text-gray-400 mt-2"><i class="fas fa-calendar mr-1"></i>'+fmtDate(rp.dataCreazione)+'</div></div>';}).join(''))+
+        '</div></div><div><h2 class="font-display font-700 text-base mb-3">Comunicazioni</h2><div class="space-y-2">'+
+        (lat.length===0?'<div class="bg-white rounded-xl p-8 text-center border border-warm-200"><p class="text-gray-400 text-sm">Nessuna comunicazione</p></div>':
+        lat.map(function(c){return '<div class="bg-white rounded-xl p-4 border border-warm-200 active:bg-warm-100 comm-card '+(c.prioritario?'prioritario':'')+'" onclick="navigate(\'comm-detail\',{id:\''+c.id+'\'})" style="cursor:pointer;touch-action:manipulation;">'+(c.prioritario?'<span class="text-[10px] font-700 text-primary uppercase">Prioritario</span>':'')+'<div class="font-600 text-sm mt-1">'+c.titolo+'</div><div class="text-[11px] text-gray-400 mt-2"><i class="fas fa-calendar mr-1"></i>'+fmtDate(c.dataPubb)+'</div></div>';}).join(''))+
+        '</div></div></div>';
+    }
+
+    if(r==='rls'){
+        var cn={}; STATI.forEach(function(s){cn[s]=reports.filter(function(x){return x.stato===s;}).length;});
+        var crit=reports.filter(function(x){return x.gravita==='critica'&&x.stato!=='risolta'&&x.stato!=='chiusa';});
+        var rec=reports.slice().sort(function(a,b){return new Date(b.dataAggiornamento)-new Date(a.dataAggiornamento);}).slice(0,5);
+        return '<div class="mb-6"><h1 class="font-display font-800 text-2xl md:text-3xl">Panello R.L.S.</h1><p class="text-gray-500 mt-1 text-sm">Monitoraggio segnalazioni</p></div>'+
+        (crit.length>0?'<div class="bg-red-50 border-2 border-red-200 rounded-2xl p-4 mb-6"><div class="flex items-center gap-3 mb-3"><div class="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center text-red-600"><i class="fas fa-exclamation-triangle"></i></div><div><div class="font-display font-700 text-red-800 text-sm">'+crit.length+' critic'+(crit.length===1?'a':'he')+' in attesa</div></div></div><div class="space-y-2">'+crit.map(function(c){return '<div class="bg-white/70 rounded-lg p-3 flex items-center justify-between active:bg-white" onclick="navigate(\'report-detail\',{id:\''+c.id+'\'})" style="cursor:pointer;touch-action:manipulation;"><span class="font-600 text-sm text-red-900">'+c.categoria+'</span>'+statoBadge(c.stato)+'</div>';}).join('')+'</div></div>':'')+
+        '<div class="grid grid-cols-3 md:grid-cols-5 gap-2 md:gap-3 mb-6">'+STATI.map(function(s,i){return '<div class="bg-white rounded-xl p-3 md:p-4 border border-warm-200"><div class="stat-icon '+statColors[i]+' mb-2 text-sm"><i class="fas '+statIcons[i]+'"></i></div><div class="font-display font-800 text-xl md:text-2xl">'+cn[s]+'</div><div class="text-[10px] md:text-xs text-gray-500 mt-0.5">'+STATI_LABEL[s]+'</div></div>';}).join('')+'</div>'+
+        '<div class="flex items-center justify-between mb-3"><h2 class="font-display font-700 text-base">Attivita recente</h2><button onclick="navigate(\'all-reports\')" class="text-primary text-sm font-600">Vedi tutte</button></div><div class="space-y-2">'+
+        (rec.length===0?'<div class="bg-white rounded-xl p-8 text-center border border-warm-200"><p class="text-gray-400 text-sm">Nessuna segnalazione</p></div>':
+        rec.map(function(rp){return '<div class="bg-white rounded-xl p-4 border border-warm-200 active:bg-warm-100" onclick="navigate(\'report-detail\',{id:\''+rp.id+'\'})" style="cursor:pointer;touch-action:manipulation;"><div class="flex items-start justify-between gap-2"><div class="min-w-0 flex-1"><div class="flex items-center gap-2 flex-wrap"><span class="font-600 text-sm">'+rp.categoria+'</span>'+gravitaBadge(rp.gravita)+'</div><div class="text-xs text-gray-500 mt-1">'+rp.utenteNome+'</div></div>'+statoBadge(rp.stato)+'</div></div>';}).join(''))+
+        '</div>';
+    }
+
+    /* Admin */
+    var users=getUsers();
+    var cn={}; STATI.forEach(function(s){cn[s]=reports.filter(function(x){return x.stato===s;}).length;});
+    var barC={'inviata':'bg-slate-400','in-analisi':'bg-blue-500','in-lavorazione':'bg-amber-500','risolta':'bg-emerald-500','chiusa':'bg-green-600'};
+    return '<div class="mb-6"><h1 class="font-display font-800 text-2xl md:text-3xl">Amministrazione</h1><p class="text-gray-500 mt-1 text-sm">Gestione portale FIM CISL</p></div>'+
+    '<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">'+
+        '<div class="bg-white rounded-xl p-4 border border-warm-200"><div class="stat-icon bg-primary-50 text-primary mb-2 text-sm"><i class="fas fa-users"></i></div><div class="font-display font-800 text-2xl">'+users.length+'</div><div class="text-xs text-gray-500">Utenti</div></div>'+
+        '<div class="bg-white rounded-xl p-4 border border-warm-200"><div class="stat-icon bg-blue-50 text-blue-600 mb-2 text-sm"><i class="fas fa-clipboard-list"></i></div><div class="font-display font-800 text-2xl">'+reports.length+'</div><div class="text-xs text-gray-500">Segnalazioni</div></div>'+
+        '<div class="bg-white rounded-xl p-4 border border-warm-200"><div class="stat-icon bg-amber-50 text-amber-600 mb-2 text-sm"><i class="fas fa-spinner"></i></div><div class="font-display font-800 text-2xl">'+(cn['in-analisi']+cn['in-lavorazione'])+'</div><div class="text-xs text-gray-500">In corso</div></div>'+
+        '<div class="bg-white rounded-xl p-4 border border-warm-200"><div class="stat-icon bg-emerald-50 text-emerald-600 mb-2 text-sm"><i class="fas fa-bullhorn"></i></div><div class="font-display font-800 text-2xl">'+comms.length+'</div><div class="text-xs text-gray-500">Comunicazioni</div></div>'+
+    '</div>'+
+    '<div class="grid md:grid-cols-2 gap-5"><div><h2 class="font-display font-700 text-base mb-3">Utenti</h2><div class="bg-white rounded-xl border border-warm-200 divide-y divide-warm-200">'+
+    users.slice(-5).reverse().map(function(u){return '<div class="p-3 flex items-center gap-3"><div class="w-8 h-8 rounded-full '+(u.ruolo==='admin'?'bg-primary/10 text-primary':u.ruolo==='rls'?'bg-blue-100 text-blue-600':'bg-warm-200 text-gray-600')+' flex items-center justify-center text-xs font-600 flex-shrink-0">'+u.nome.charAt(0)+u.cognome.charAt(0)+'</div><div class="min-w-0 flex-1"><div class="font-600 text-sm truncate">'+u.nome+' '+u.cognome+'</div><div class="text-[11px] text-gray-400 truncate">'+u.email+'</div></div><span class="text-[10px] font-600 px-2 py-0.5 rounded '+(u.ruolo==='admin'?'bg-primary-50 text-primary':u.ruolo==='rls'?'bg-blue-50 text-blue-600':'bg-warm-100 text-gray-600')+'">'+u.ruolo.toUpperCase()+'</span></div>';}).join('')+
+    '</div></div><div><h2 class="font-display font-700 text-base mb-3">Stato segnalazioni</h2><div class="bg-white rounded-xl p-5 border border-warm-200"><div class="space-y-4">'+
+    STATI.map(function(s){var p=reports.length>0?Math.round(cn[s]/reports.length*100):0;return '<div><div class="flex justify-between text-sm mb-1"><span class="font-500 text-sm">'+STATI_LABEL[s]+'</span><span class="font-600 text-gray-500 text-xs">'+cn[s]+' ('+p+'%)</span></div><div class="w-full h-2 bg-warm-200 rounded-full overflow-hidden"><div class="'+barC[s]+' h-full rounded-full" style="width:'+p+'%;transition:width 0.7s ease;"></div></div></div>';}).join('')+
+    '</div></div></div></div>';
+}
+
+/* ====== CAMBIA PASSWORD ====== */
+function renderChangePassword(){
+    return '<div class="mb-6"><button onclick="navigate(\'dashboard\')" class="text-gray-500 text-sm mb-2 inline-flex items-center gap-1" style="touch-action:manipulation;"><i class="fas fa-arrow-left"></i> Indietro</button><h1 class="font-display font-800 text-2xl">Cambia Password</h1></div>'+
+    '<form onsubmit="handleChangePassword(event)" class="space-y-5 max-w-md">'+
+        '<div class="bg-white rounded-2xl p-6 border border-warm-200 space-y-4">'+
+            '<div><label class="block text-xs font-600 text-gray-600 mb-1.5">Password attuale</label><input type="password" id="cp-old" class="form-input" required autocomplete="current-password"></div>'+
+            '<div><label class="block text-xs font-600 text-gray-600 mb-1.5">Nuova password</label><input type="password" id="cp-new" class="form-input" required minlength="6" autocomplete="new-password"></div>'+
+            '<div><label class="block text-xs font-600 text-gray-600 mb-1.5">Conferma nuova password</label><input type="password" id="cp-new2" class="form-input" required autocomplete="new-password"></div>'+
+        '</div>'+
+        '<div class="flex gap-3 justify-end"><button type="button" onclick="navigate(\'dashboard\')" class="btn-secondary text-sm">Annulla</button><button type="submit" class="btn-primary text-sm"><i class="fas fa-check"></i> Salva</button></div>'+
+    '</form>';
+}
+function handleChangePassword(e){
+    e.preventDefault();
+    var o=document.getElementById('cp-old').value, n=document.getElementById('cp-new').value, n2=document.getElementById('cp-new2').value;
+    if(o!==currentUser.password){toast('Password attuale non corretta','error');return;}
+    if(n!==n2){toast('Le nuove password non coincidono','error');return;}
+    if(n===o){toast('Deve essere diversa da quella attuale','warning');return;}
+    var users=getUsers(), u=users.find(function(x){return x.id===currentUser.id;});
+    if(u){u.password=n;setUsers(users);currentUser.password=n;toast('Password aggiornata','success');navigate('dashboard');}
+}
+
+/* ====== NUOVA SEGNALAZIONE ====== */
+function renderNewReport(){
+    var gIcons=['fa-shield-halved','fa-triangle-exclamation','fa-exclamation-circle','fa-skull-crossbones'];
+    return '<div class="mb-6"><button onclick="navigate(\'dashboard\')" class="text-gray-500 text-sm mb-2 inline-flex items-center gap-1" style="touch-action:manipulation;"><i class="fas fa-arrow-left"></i> Indietro</button><h1 class="font-display font-800 text-2xl">Nuova Segnalazione</h1></div>'+
+    '<form onsubmit="handleNewReport(event)" class="space-y-5">'+
+        '<div class="bg-white rounded-2xl p-5 border border-warm-200 space-y-4">'+
+            '<h2 class="font-display font-700 text-sm flex items-center gap-2"><i class="fas fa-file-lines text-primary"></i> Informazioni</h2>'+
+            '<div><label class="block text-xs font-600 text-gray-600 mb-1.5">Categoria *</label><select id="nr-cat" class="form-input" required><option value="">Seleziona...</option>'+CATEGORIE.map(function(c){return '<option value="'+c+'">'+c+'</option>';}).join('')+'</select></div>'+
+            '<div><label class="block text-xs font-600 text-gray-600 mb-1.5">Ubicazione / Reparto *</label><input type="text" id="nr-loc" class="form-input" placeholder="Es: Reparto A - Zona 3" required></div>'+
+            '<div><label class="block text-xs font-600 text-gray-600 mb-1.5">Gravita *</label><div class="grid grid-cols-2 md:grid-cols-4 gap-2" id="nr-gravita-group">'+
+                GRAVITA.map(function(g,i){return '<label class="flex items-center gap-2 p-3 rounded-xl border-2 border-warm-200 cursor-pointer" id="gravita-label-'+g+'" style="touch-action:manipulation;-webkit-user-select:none;user-select:none;"><input type="radio" name="gravita" value="'+g+'" class="hidden" required><i class="fas '+gIcons[i]+' text-gray-400" id="gravita-icon-'+g+'"></i><span class="text-sm font-600 capitalize" id="gravita-text-'+g+'">'+g+'</span></label>';}).join('')+
+            '</div></div>'+
+            '<div><label class="block text-xs font-600 text-gray-600 mb-1.5">Descrizione *</label><textarea id="nr-desc" class="form-input" rows="4" placeholder="Descrivi il problema..." required></textarea></div>'+
+        '</div>'+
+        '<div class="bg-white rounded-2xl p-5 border border-warm-200 space-y-4">'+
+            '<h2 class="font-display font-700 text-sm flex items-center gap-2"><i class="fas fa-camera text-primary"></i> Foto</h2>'+
+            '<p class="text-xs text-gray-500">Max 3 foto. Scatta dalla fotocamera o scegli dalla galleria.</p>'+
+            '<div class="flex gap-2 flex-wrap">'+
+                '<button type="button" onclick="openCamera()" class="btn-secondary text-sm" '+(tempImages.length>=3?'disabled':'')+'><i class="fas fa-camera"></i> Fotocamera</button>'+
+                '<button type="button" onclick="openGallery()" class="btn-secondary text-sm" '+(tempImages.length>=3?'disabled':'')+'><i class="fas fa-images"></i> Galleria</button>'+
+            '</div>'+
+            '<div id="img-previews" class="grid grid-cols-3 gap-2">'+
+                tempImages.map(function(img,i){return '<div class="img-preview"><img src="'+img+'" alt="Foto '+(i+1)+'" onclick="openLightbox(\''+img.replace(/'/g,"\\'")+'\')"><button type="button" class="img-remove" onclick="removeTempImage('+i+')"><i class="fas fa-times"></i></button></div>';}).join('')+
+            '</div>'+
+        '</div>'+
+        '<div class="flex gap-3 justify-end pb-4"><button type="button" onclick="navigate(\'dashboard\')" class="btn-secondary text-sm">Annulla</button><button type="submit" class="btn-primary text-sm"><i class="fas fa-paper-plane"></i> Invia</button></div>'+
+    '</form>';
+}
+
+/* Gestione gravita */
+document.addEventListener('change',function(e){
+    if(e.target.name==='gravita'){
+        var colors={bassa:'#059669',media:'#D97706',alta:'#EA580C',critica:'#DC2626'};
+        var bgs={bassa:'#ECFDF5',media:'#FFFBEB',alta:'#FFF7ED',critica:'#FEF2F2'};
+        GRAVITA.forEach(function(g){
+            var l=document.getElementById('gravita-label-'+g);
+            var ic=document.getElementById('gravita-icon-'+g);
+            if(l){l.style.borderColor='#E8E8E0';l.style.backgroundColor='transparent';}
+            if(ic){ic.style.color='#9CA3AF';}
+        });
+        var l=document.getElementById('gravita-label-'+e.target.value);
+        var ic=document.getElementById('gravita-icon-'+e.target.value);
+        if(l){l.style.borderColor=colors[e.target.value];l.style.backgroundColor=bgs[e.target.value];}
+        if(ic){ic.style.color=colors[e.target.value];}
+    }
+});
+
+function removeTempImage(idx){ tempImages.splice(idx,1); renderContent(); }
+
+/* ====== FOTOCAMERA E GALLERIA compatibili iOS/Android ====== */
+function openCamera(){
+    if(tempImages.length>=3) return;
+    var inp=document.getElementById('camera-input');
+    /* Su iOS, capture="environment" apre direttamente la fotocamera posteriore */
+    inp.setAttribute('capture','environment');
+    inp.click();
+}
+function openGallery(){
+    if(tempImages.length>=3) return;
+    var inp=document.getElementById('gallery-input');
+    /* Rimuovi capture per far aprire la galleria */
+    inp.removeAttribute('capture');
+    inp.click();
+}
+
+document.getElementById('camera-input').addEventListener('change',function(e){
+    var files=e.target.files;
+    if(files.length>0 && tempImages.length<3){
+        compressImage(files[0]).then(function(data){
+            if(data){ tempImages.push(data); toast('Foto aggiunta','success'); renderContent(); }
+        });
+    }
+    e.target.value='';
+    /* Rimuovi capture dopo l'uso */
+    e.target.removeAttribute('capture');
+});
+document.getElementById('gallery-input').addEventListener('change',function(e){
+    var files=e.target.files;
+    var count=0;
+    function processNext(idx){
+        if(idx>=files.length||tempImages.length>=3){ if(count>0) toast(count+' foto aggiunt'+(count===1?'a':'e'),'success'); renderContent(); return; }
+        compressImage(files[idx]).then(function(data){
+            if(data){ tempImages.push(data); count++; }
+            processNext(idx+1);
+        });
+    }
+    if(files.length>0) processNext(0);
+    e.target.value='';
+});
+
+function handleNewReport(e){
+    e.preventDefault();
+    var cat=document.getElementById('nr-cat').value;
+    var loc=document.getElementById('nr-loc').value.trim();
+    var desc=document.getElementById('nr-desc').value.trim();
+    var ge=document.querySelector('input[name="gravita"]:checked');
+    if(!ge){toast('Seleziona la gravita','error');return;}
+    var report={id:genId(),utenteId:currentUser.id,utenteNome:currentUser.nome+' '+currentUser.cognome,categoria:cat,descrizione:desc,ubicazione:loc,gravita:ge.value,immagini:tempImages.slice(),stato:'inviata',storico:[{stato:'inviata',data:new Date().toISOString(),note:'',autore:currentUser.nome+' '+currentUser.cognome}],dataCreazione:new Date().toISOString(),dataAggiornamento:new Date().toISOString()};
+    var reports=getReports(); reports.push(report); setReports(reports);
+    tempImages=[]; toast('Segnalazione inviata!','success'); navigate('my-reports');
+}
+
+/* ====== LE MIE SEGNALAZIONI ====== */
+function renderMyReports(){
+    var reports=getReports().filter(function(x){return x.utenteId===currentUser.id;}).sort(function(a,b){return new Date(b.dataCreazione)-new Date(a.dataCreazione);});
+    return '<div class="mb-6"><h1 class="font-display font-800 text-2xl">Le Mie Segnalazioni</h1><p class="text-gray-500 mt-1 text-sm">'+reports.length+' segnalazion'+(reports.length===1?'e':'i')+'</p></div>'+
+    (reports.length===0?'<div class="bg-white rounded-2xl p-10 text-center border border-warm-200"><div class="w-14 h-14 bg-warm-200 rounded-2xl flex items-center justify-center mx-auto mb-3 text-gray-400"><i class="fas fa-clipboard-list text-xl"></i></div><p class="text-gray-500 text-sm">Nessuna segnalazione</p><button onclick="navigate(\'new-report\')" class="btn-primary mt-4 text-sm"><i class="fas fa-plus"></i> Creane una</button></div>':
+    '<div class="space-y-2">'+reports.map(function(rp){return reportCard(rp);}).join('')+'</div>');
+}
+
+/* ====== TUTTE LE SEGNALAZIONI ====== */
+function renderAllReports(){
+    var reports=getReports().sort(function(a,b){return new Date(b.dataAggiornamento)-new Date(a.dataAggiornamento);});
+    return '<div class="mb-6"><h1 class="font-display font-800 text-2xl">Tutte le Segnalazioni</h1><p class="text-gray-500 mt-1 text-sm">'+reports.length+' totali</p></div>'+
+    '<div class="flex gap-2 mb-4 flex-wrap"><select id="filter-stato" class="form-input text-sm w-auto" onchange="applyFilters()"><option value="">Tutti gli stati</option>'+STATI.map(function(s){return '<option value="'+s+'">'+STATI_LABEL[s]+'</option>';}).join('')+'</select><select id="filter-gravita" class="form-input text-sm w-auto" onchange="applyFilters()"><option value="">Tutte le gravita</option>'+GRAVITA.map(function(g){return '<option value="'+g+'">'+g.charAt(0).toUpperCase()+g.slice(1)+'</option>';}).join('')+'</select></div>'+
+    '<div id="reports-list" class="space-y-2">'+(reports.length===0?'<div class="bg-white rounded-xl p-10 text-center border border-warm-200"><p class="text-gray-400 text-sm">Nessuna segnalazione</p></div>':reports.map(function(rp){return reportCard(rp,true);}).join(''))+'</div>';
+}
+function applyFilters(){
+    var fs=document.getElementById('filter-stato').value, fg=document.getElementById('filter-gravita').value;
+    var r=getReports().sort(function(a,b){return new Date(b.dataAggiornamento)-new Date(a.dataAggiornamento);});
+    if(fs) r=r.filter(function(x){return x.stato===fs;});
+    if(fg) r=r.filter(function(x){return x.gravita===fg;});
+    document.getElementById('reports-list').innerHTML=r.length===0?'<div class="bg-white rounded-xl p-10 text-center border border-warm-200"><p class="text-gray-400 text-sm">Nessun risultato</p></div>':r.map(function(rp){return reportCard(rp,true);}).join('');
+}
+
+function reportCard(rp,su){
+    su=su||false;
+    return '<div class="bg-white rounded-xl p-4 border border-warm-200 active:bg-warm-100" onclick="navigate(\'report-detail\',{id:\''+rp.id+'\'})" style="cursor:pointer;touch-action:manipulation;">'+
+        '<div class="flex items-start justify-between gap-2"><div class="min-w-0 flex-1"><div class="flex items-center gap-2 flex-wrap">'+gravitaBadge(rp.gravita)+'<span class="font-600 text-sm">'+rp.categoria+'</span>'+(rp.immagini.length>0?'<span class="text-gray-400 text-[11px]"><i class="fas fa-image"></i> '+rp.immagini.length+'</span>':'')+'</div><p class="text-xs text-gray-500 mt-1 line-clamp-2">'+rp.descrizione+'</p></div>'+statoBadge(rp.stato)+'</div>'+
+        '<div class="flex items-center gap-3 mt-2 text-[11px] text-gray-400 flex-wrap">'+(su?'<span><i class="fas fa-user mr-1"></i>'+rp.utenteNome+'</span>':'')+'<span><i class="fas fa-map-marker-alt mr-1"></i>'+rp.ubicazione+'</span><span>'+fmtDate(rp.dataCreazione)+'</span></div>'+
+        tMini(rp.stato)+'</div>';
+}
+
+function tMini(cs){
+    var idx=STATI.indexOf(cs);
+    return '<div class="flex items-center mt-3 gap-0 overflow-x-auto pb-1" style="-webkit-overflow-scrolling:touch;">'+STATI.map(function(s,i){
+        var c=i<idx?'completed':i===idx?'current':'pending';
+        return (i>0?'<div class="timeline-line '+(i<=idx?'completed':'pending')+'"></div>':'')+'<div class="flex flex-col items-center flex-shrink-0"><div class="timeline-dot '+c+'">'+(i<idx?'<i class="fas fa-check" style="font-size:9px"></i>':(i+1))+'</div><span class="text-[8px] mt-1 text-gray-500 whitespace-nowrap">'+STATI_LABEL[s]+'</span></div>';
+    }).join('')+'</div>';
+}
+
+/* ====== DETTAGLIO SEGNALAZIONE ====== */
+function renderReportDetail(){
+    var reports=getReports();
+    var rp=null;
+    for(var i=0;i<reports.length;i++){if(reports[i].id===viewParams.id){rp=reports[i];break;}}
+    if(!rp) return '<p class="text-gray-500">Non trovata</p>';
+    var isRls=currentUser.ruolo==='rls'||currentUser.ruolo==='admin';
+    var canAdv=isRls&&rp.stato!=='risolta'&&rp.stato!=='chiusa';
+    var bv=currentUser.ruolo==='maestranza'?'my-reports':'all-reports';
+    var idx=STATI.indexOf(rp.stato);
+
+    return '<div class="mb-5"><button onclick="navigate(\''+bv+'\')" class="text-gray-500 text-sm mb-2 inline-flex items-center gap-1" style="touch-action:manipulation;"><i class="fas fa-arrow-left"></i> Indietro</button><div class="flex items-start justify-between gap-3"><div><h1 class="font-display font-800 text-xl">'+rp.categoria+'</h1><p class="text-gray-400 text-xs mt-1">#'+rp.id.slice(-6).toUpperCase()+'</p></div>'+statoBadge(rp.stato)+'</div></div>'+
+    /* Timeline */
+    '<div class="bg-white rounded-2xl p-5 border border-warm-200 mb-5"><h2 class="font-display font-700 text-xs text-gray-500 uppercase tracking-wider mb-4">Avanzamento</h2><div class="flex items-center gap-0 overflow-x-auto pb-2" style="-webkit-overflow-scrolling:touch;">'+STATI.map(function(s,i){
+        var c=i<idx?'completed':i===idx?'current':'pending';
+        var en=rp.storico.filter(function(x){return x.stato===s;}).pop();
+        return (i>0?'<div class="timeline-line '+(i<=idx?'completed':'pending')+'"></div>':'')+'<div class="flex flex-col items-center flex-shrink-0" style="min-width:70px"><div class="timeline-dot '+c+'">'+(i<idx?'<i class="fas fa-check" style="font-size:9px"></i>':(i+1))+'</div><span class="text-[9px] mt-1.5 font-600 text-gray-600 whitespace-nowrap">'+STATI_LABEL[s]+'</span>'+(en?'<span class="text-[8px] text-gray-400 mt-0.5">'+fmtDate(en.data)+'</span>':'<span class="text-[8px] text-gray-300 mt-0.5">-</span>')+'</div>';
+    }).join('')+'</div></div>'+
+    '<div class="grid md:grid-cols-3 gap-5"><div class="md:col-span-2 space-y-5">'+
+        '<div class="bg-white rounded-2xl p-5 border border-warm-200"><h2 class="font-display font-700 text-xs text-gray-500 uppercase tracking-wider mb-3">Descrizione</h2><p class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">'+rp.descrizione+'</p></div>'+
+        (rp.immagini.length>0?'<div class="bg-white rounded-2xl p-5 border border-warm-200"><h2 class="font-display font-700 text-xs text-gray-500 uppercase tracking-wider mb-3">Foto ('+rp.immagini.length+')</h2><div class="grid grid-cols-2 md:grid-cols-3 gap-2">'+rp.immagini.map(function(img){return '<div class="img-preview" onclick="openLightbox(\''+img.replace(/'/g,"\\'")+'\')"><img src="'+img+'" alt="Foto"></div>';}).join('')+'</div></div>':'')+
+        '<div class="bg-white rounded-2xl p-5 border border-warm-200"><h2 class="font-display font-700 text-xs text-gray-500 uppercase tracking-wider mb-4">Cronologia</h2><div class="space-y-4">'+rp.storico.slice().reverse().map(function(en,i){
+            return '<div class="flex gap-3"><div class="flex flex-col items-center"><div class="w-2.5 h-2.5 rounded-full '+(i===0?'bg-primary ring-4 ring-primary/20':'bg-gray-300')+' flex-shrink-0 mt-1.5"></div>'+(i<rp.storico.length-1?'<div class="w-0.5 flex-1 bg-warm-200 mt-1"></div>':'')+'</div><div class="pb-3"><div class="flex items-center gap-2 flex-wrap">'+statoBadge(en.stato)+'<span class="text-[11px] text-gray-400">'+fmtDateTime(en.data)+'</span></div><div class="text-[11px] text-gray-500 mt-0.5">'+en.autore+'</div>'+(en.note?'<p class="text-sm text-gray-700 mt-2 bg-warm-100 rounded-lg p-3">'+en.note+'</p>':'')+'</div></div>';
+        }).join('')+'</div></div>'+
+    '</div><div class="space-y-5">'+
+        '<div class="bg-white rounded-2xl p-5 border border-warm-200 space-y-3"><h2 class="font-display font-700 text-xs text-gray-500 uppercase tracking-wider">Dettagli</h2><div class="space-y-2.5 text-sm"><div><span class="text-gray-400 text-[11px] font-600 block">Segnalato da</span><span class="font-500 text-sm">'+rp.utenteNome+'</span></div><div><span class="text-gray-400 text-[11px] font-600 block">Ubicazione</span><span class="font-500 text-sm">'+rp.ubicazione+'</span></div><div><span class="text-gray-400 text-[11px] font-600 block">Gravita</span>'+gravitaBadge(rp.gravita)+'</div><div><span class="text-gray-400 text-[11px] font-600 block">Creazione</span><span class="text-sm">'+fmtDateTime(rp.dataCreazione)+'</span></div><div><span class="text-gray-400 text-[11px] font-600 block">Aggiornamento</span><span class="text-sm">'+fmtDateTime(rp.dataAggiornamento)+'</span></div></div></div>'+
+        (canAdv?'<div class="bg-white rounded-2xl p-5 border-2 border-primary/20"><h2 class="font-display font-700 text-sm text-primary mb-4"><i class="fas fa-arrow-right-arrow-left mr-1"></i> Aggiorna Stato</h2><form onsubmit="handleStatusUpdate(event,\''+rp.id+'\')" class="space-y-3"><div><label class="block text-xs font-600 text-gray-600 mb-1.5">Nuovo stato</label><select id="upd-stato" class="form-input text-sm" required><option value="">Seleziona...</option>'+STATI.filter(function(s){return STATI.indexOf(s)>idx;}).map(function(s){return '<option value="'+s+'">'+STATI_LABEL[s]+'</option>';}).join('')+'</select></div><div><label class="block text-xs font-600 text-gray-600 mb-1.5">Note</label><textarea id="upd-note" class="form-input text-sm" rows="3" placeholder="Azioni intraprese..."></textarea></div><button type="submit" class="btn-primary w-full text-sm"><i class="fas fa-check"></i> Aggiorna</button></form></div>':'')+
+    '</div></div>';
+}
+
+function handleStatusUpdate(e,rid){
+    e.preventDefault();
+    var ns=document.getElementById('upd-stato').value, note=document.getElementById('upd-note').value.trim();
+    if(!ns) return;
+    var reports=getReports(), rp=null;
+    for(var i=0;i<reports.length;i++){if(reports[i].id===rid){rp=reports[i];break;}}
+    if(!rp) return;
+    rp.stato=ns; rp.dataAggiornamento=new Date().toISOString();
+    rp.storico.push({stato:ns,data:new Date().toISOString(),note:note,autore:currentUser.nome+' '+currentUser.cognome});
+    setReports(reports); toast('Stato: '+STATI_LABEL[ns],'success'); renderContent();
+}
+
+/* ====== COMUNICAZIONI ====== */
+function renderCommunications(){
+    var comms=getComms().sort(function(a,b){return new Date(b.dataPubb)-new Date(a.dataPubb);});
+    return '<div class="mb-6"><h1 class="font-display font-800 text-2xl">Comunicazioni FIM CISL</h1><p class="text-gray-500 mt-1 text-sm">'+comms.length+' comunicazion'+(comms.length===1?'e':'i')+'</p></div>'+
+    (comms.length===0?'<div class="bg-white rounded-2xl p-10 text-center border border-warm-200"><p class="text-gray-400 text-sm">Nessuna comunicazione</p></div>':
+    '<div class="space-y-2">'+comms.map(function(c){return '<div class="bg-white rounded-xl p-5 border border-warm-200 active:bg-warm-100 comm-card '+(c.prioritario?'prioritario':'')+'" onclick="navigate(\'comm-detail\',{id:\''+c.id+'\'})" style="cursor:pointer;touch-action:manipulation;">'+(c.prioritario?'<span class="text-[10px] font-700 text-primary uppercase">Prioritario</span>':'')+'<h3 class="font-display font-700 text-sm mt-1">'+c.titolo+'</h3><p class="text-xs text-gray-500 mt-2 line-clamp-2">'+c.contenuto.replace(/\n/g,' ')+'</p><div class="text-[11px] text-gray-400 mt-3"><i class="fas fa-calendar mr-1"></i>'+fmtDate(c.dataPubb)+' <span class="mx-2">|</span> <i class="fas fa-user mr-1"></i>'+c.autore+'</div></div>';}).join('')+'</div>');
+}
+
+function renderCommDetail(){
+    var comms=getComms(), c=null;
+    for(var i=0;i<comms.length;i++){if(comms[i].id===viewParams.id){c=comms[i];break;}}
+    if(!c) return '<p class="text-gray-500">Non trovata</p>';
+    return '<div class="mb-5"><button onclick="navigate(\'communications\')" class="text-gray-500 text-sm mb-2 inline-flex items-center gap-1" style="touch-action:manipulation;"><i class="fas fa-arrow-left"></i> Indietro</button></div>'+
+    '<div class="bg-white rounded-2xl p-6 border border-warm-200">'+(c.prioritario?'<span class="inline-flex items-center gap-1.5 text-xs font-700 text-primary uppercase mb-3"><i class="fas fa-exclamation-circle"></i> Prioritario</span>':'')+'<h1 class="font-display font-800 text-xl">'+c.titolo+'</h1><div class="flex items-center gap-4 mt-3 text-sm text-gray-400 mb-5 pb-5 border-b border-warm-200"><span><i class="fas fa-calendar mr-1"></i>'+fmtDate(c.dataPubb)+'</span><span><i class="fas fa-user mr-1"></i>'+c.autore+'</span></div><div class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">'+c.contenuto+'</div></div>';
+}
+
+/* ====== NUOVA COMUNICAZIONE ====== */
+function renderNewComm(){
+    return '<div class="mb-6"><button onclick="navigate(\'dashboard\')" class="text-gray-500 text-sm mb-2 inline-flex items-center gap-1" style="touch-action:manipulation;"><i class="fas fa-arrow-left"></i> Indietro</button><h1 class="font-display font-800 text-2xl">Nuova Comunicazione</h1></div>'+
+    '<form onsubmit="handleNewComm(event)" class="space-y-5">'+
+        '<div class="bg-white rounded-2xl p-5 border border-warm-200 space-y-4">'+
+            '<div><label class="block text-xs font-600 text-gray-600 mb-1.5">Titolo *</label><input type="text" id="nc-titolo" class="form-input" placeholder="Titolo" required></div>'+
+            '<div><label class="block text-xs font-600 text-gray-600 mb-1.5">Autore *</label><input type="text" id="nc-autore" class="form-input" value="Segreteria FIM CISL" required></div>'+
+            '<label class="flex items-center gap-2 cursor-pointer" style="touch-action:manipulation;-webkit-user-select:none;user-select:none;"><input type="checkbox" id="nc-prioritario" class="w-5 h-5 rounded accent-primary"><span class="text-sm font-500">Prioritario</span></label>'+
+            '<div><label class="block text-xs font-600 text-gray-600 mb-1.5">Contenuto *</label><textarea id="nc-contenuto" class="form-input" rows="8" placeholder="Testo..." required></textarea></div>'+
+        '</div>'+
+        '<div class="flex gap-3 justify-end pb-4"><button type="button" onclick="navigate(\'dashboard\')" class="btn-secondary text-sm">Annulla</button><button type="submit" class="btn-primary text-sm"><i class="fas fa-paper-plane"></i> Pubblica</button></div>'+
+    '</form>';
+}
+function handleNewComm(e){
+    e.preventDefault();
+    var comm={id:genId(),titolo:document.getElementById('nc-titolo').value.trim(),autore:document.getElementById('nc-autore').value.trim(),prioritario:document.getElementById('nc-prioritario').checked,contenuto:document.getElementById('nc-contenuto').value.trim(),dataPubb:new Date().toISOString()};
+    var comms=getComms(); comms.push(comm); setComms(comms); toast('Pubblicata!','success'); navigate('communications');
+}
+
+/* ====== GESTIONE UTENTI ====== */
+function renderUsers(){
+    var users=getUsers();
+    return '<div class="mb-6"><h1 class="font-display font-800 text-2xl">Gestione Utenti</h1><p class="text-gray-500 mt-1 text-sm">'+users.length+' utenti</p></div>'+
+    '<div class="bg-white rounded-2xl border border-warm-200 overflow-hidden"><div class="overflow-x-auto" style="-webkit-overflow-scrolling:touch;"><table class="w-full text-sm min-w-[500px]"><thead><tr class="bg-warm-100 text-left"><th class="p-3 font-600 text-[11px] text-gray-500 uppercase">Utente</th><th class="p-3 font-600 text-[11px] text-gray-500 uppercase">Email</th><th class="p-3 font-600 text-[11px] text-gray-500 uppercase">Ruolo</th><th class="p-3 font-600 text-[11px] text-gray-500 uppercase">Azioni</th></tr></thead><tbody class="divide-y divide-warm-200">'+
+    users.map(function(u){
+        return '<tr class="hover:bg-warm-50"><td class="p-3"><div class="flex items-center gap-2"><div class="w-8 h-8 rounded-full '+(u.ruolo==='admin'?'bg-primary/10 text-primary':u.ruolo==='rls'?'bg-blue-100 text-blue-600':'bg-warm-200 text-gray-600')+' flex items-center justify-center text-xs font-600 flex-shrink-0">'+u.nome.charAt(0)+u.cognome.charAt(0)+'</div><span class="font-600 text-sm whitespace-nowrap">'+u.nome+' '+u.cognome+'</span></div></td><td class="p-3 text-gray-500 text-xs">'+u.email+'</td><td class="p-3"><select class="form-input text-xs py-1.5 px-2 w-auto" onchange="changeRole(\''+u.id+'\',this.value)" '+(u.id===currentUser.id?'disabled':'')+' style="font-size:13px;padding:6px 30px 6px 10px;"><option value="maestranza" '+(u.ruolo==='maestranza'?'selected':'')+'>Maestranza</option><option value="rls" '+(u.ruolo==='rls'?'selected':'')+'>R.L.S.</option><option value="admin" '+(u.ruolo==='admin'?'selected':'')+'>Admin</option></select></td><td class="p-3">'+(u.id!==currentUser.id?'<button onclick="confirmDeleteUser(\''+u.id+'\',\''+u.nome+' '+u.cognome+'\')" class="btn-danger text-xs py-1.5 px-3"><i class="fas fa-trash"></i></button>':'<span class="text-xs text-gray-400">Tu</span>')+'</td></tr>';
+    }).join('')+
+    '</tbody></table></div></div>';
+}
+
+function changeRole(uid,nr){
+    var users=getUsers(), u=users.find(function(x){return x.id===uid;});
+    if(u){u.ruolo=nr;setUsers(users);toast('Ruolo: '+nr,'success');}
+}
+function confirmDeleteUser(uid,nome){
+    showModal('<div class="p-2"><div class="text-center mb-4"><div class="w-14 h-14 bg-red-100 rounded-2xl flex items-center justify-center mx-auto mb-3 text-red-600 text-xl"><i class="fas fa-exclamation-triangle"></i></div><h3 class="font-display font-700 text-lg">Elimina utente</h3><p class="text-gray-500 text-sm mt-2">Eliminare <strong>'+nome+'</strong>?</p></div><div class="flex gap-3 justify-center"><button onclick="closeModal()" class="btn-secondary text-sm">Annulla</button><button onclick="deleteUser(\''+uid+'\')" class="btn-primary text-sm" style="background:#DC2626"><i class="fas fa-trash"></i> Elimina</button></div></div>');
+}
+function deleteUser(uid){
+    setUsers(getUsers().filter(function(x){return x.id!==uid;}));
+    closeModal(); toast('Utente eliminato','success'); renderContent();
+}
+
+/* ====== AVVIO ====== */
+initData();
+if(checkSession()){ navigate('dashboard'); } else { render(); }
+
+/* Previeni bounce scroll su iOS quando modale/sidebar aperti */
+document.addEventListener('touchmove',function(e){
+    if(document.body.style.overflow==='hidden'){
+        var t=e.target;
+        while(t){
+            if(t===document.getElementById('main-content')||t===document.getElementById('sidebar')) return;
+            if(t.classList&&((t.classList.contains('modal-content')||(t.style&&t.style.webkitOverflowScrolling==='touch')))) return;
+            t=t.parentNode;
+        }
+        e.preventDefault();
+    }
+},{passive:false});
+</script>
+</body>
+</html>
